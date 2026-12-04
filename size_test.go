@@ -63,6 +63,16 @@ func TestSizeHint_Derived(t *testing.T) {
 	checkSizeHint(t, "Zip", q.Zip(Range(0, 4), func(a, b int) int {
 		return a + b
 	}), 4)
+	checkSizeHint(t, "SkipLast", q.SkipLast(3), 7)
+	checkSizeHint(t, "TakeLast", q.TakeLast(3), 3)
+	checkSizeHint(t, "TakeRange", q.TakeRange(FromEnd(7), FromStart(8)), 5)
+	checkSizeHint(t, "Index", Index(q), 10)
+	checkSizeHint(t, "Shuffle", q.Shuffle(), 10)
+	checkSizeHint(t, "Zip3", q.Zip3(Range(0, 8), Range(0, 6), func(a, b, c int) int {
+		return a + b + c
+	}), 6)
+	checkSizeHint(t, "Chunk", Chunk(q, 3), 4)
+	checkSizeHint(t, "ChunkBy", q.ChunkBy(3, func(c []int) int { return len(c) }), 4)
 }
 
 func TestSizeHint_Unknown(t *testing.T) {
@@ -86,20 +96,6 @@ func TestSizeHint_Unknown(t *testing.T) {
 	checkSizeHint(t, "Where", sized.Where(func(int) bool {
 		return true
 	}), 0)
-}
-
-func TestDerivedSizeHints(t *testing.T) {
-	q := FromSlice(make([]int, 10))
-	checkSizeHint(t, "SkipLast", q.SkipLast(3), 7)
-	checkSizeHint(t, "TakeLast", q.TakeLast(3), 3)
-	checkSizeHint(t, "TakeRange", q.TakeRange(FromEnd(7), FromStart(8)), 5)
-	checkSizeHint(t, "Index", Index(q), 10)
-	checkSizeHint(t, "Shuffle", q.Shuffle(), 10)
-	checkSizeHint(t, "Zip3", q.Zip3(Range(0, 8), Range(0, 6), func(a, b, c int) int {
-		return a + b + c
-	}), 6)
-	checkSizeHint(t, "Chunk", Chunk(q, 3), 4)
-	checkSizeHint(t, "ChunkBy", q.ChunkBy(3, func(c []int) int { return len(c) }), 4)
 }
 
 // TestSequenceSizeHint pins Sequence's hint against the sequence it describes
