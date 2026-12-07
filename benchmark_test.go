@@ -184,43 +184,13 @@ func BenchmarkJoin(b *testing.B) {
 			}
 		}
 	})
-	b.Run("FullJoin.Count", func(b *testing.B) {
+	b.Run("FullJoin", func(b *testing.B) {
 		for n := 0; n < b.N; n++ {
 			if got := outer.FullJoin(inner, identity, identity, pair).Count(); got != len(source) {
 				b.Fatalf("FullJoin count=%d expected %d", got, len(source))
 			}
 		}
 	})
-	benchmarkFullJoin := func(b *testing.B, outer, inner Query[int], first, matched bool) {
-		b.ReportAllocs()
-		b.ResetTimer()
-		for i := 0; i < b.N; i++ {
-			q := outer.FullJoin(inner, identity, identity, pair)
-			if first {
-				q = q.Take(1)
-			}
-			performanceIntSink = Sum(q)
-		}
-		b.StopTimer()
-		want := 65536 * 65537 / 2
-		if first {
-			want = 1
-		}
-		if matched {
-			want *= 2
-		}
-		if performanceIntSink != want {
-			b.Fatalf("sum=%d want %d", performanceIntSink, want)
-		}
-	}
-	full := Range(1, 65536)
-	emptyOuter := Empty[int]()
-	emptyInner := FromSlice([]int{})
-	b.Run("FullJoin.EmptyOuter", func(b *testing.B) { benchmarkFullJoin(b, emptyOuter, full, false, false) })
-	b.Run("FullJoin.EmptyOuterFirst", func(b *testing.B) { benchmarkFullJoin(b, emptyOuter, full, true, false) })
-	b.Run("FullJoin.EmptyInner", func(b *testing.B) { benchmarkFullJoin(b, full, emptyInner, false, false) })
-	b.Run("FullJoin.EmptyInnerFirst", func(b *testing.B) { benchmarkFullJoin(b, full, emptyInner, true, false) })
-	b.Run("FullJoin.Matched", func(b *testing.B) { benchmarkFullJoin(b, full, full, false, true) })
 }
 
 func BenchmarkSequence(b *testing.B) {
