@@ -12,7 +12,7 @@ import (
 type OrderedQuery[T any] struct {
 	Query[T]
 	original Query[T]
-	compares []ordering[T]
+	orders   []ordering[T]
 }
 
 // An ordering either compares elements directly or prepares a typed key cache.
@@ -120,7 +120,7 @@ func (q Query[T]) sortedIterate(orders []ordering[T]) iter.Seq[T] {
 // and ThenByDescending extend.
 func newOrderedQuery[T any](original Query[T], orders []ordering[T]) OrderedQuery[T] {
 	return OrderedQuery[T]{
-		compares: orders,
+		orders:   orders,
 		original: original,
 		Query: Query[T]{
 			Iterate: original.sortedIterate(orders),
@@ -193,7 +193,7 @@ func (q Query[T]) OrderDescendingWith(compare func(T, T) int) OrderedQuery[T] {
 // Like OrderBy, the selector is evaluated for every element, even where earlier
 // keys already differ.
 func (oq OrderedQuery[T]) ThenBy[TKey cmp.Ordered](selector func(T) TKey) OrderedQuery[T] {
-	return newOrderedQuery(oq.original, append(slices.Clip(oq.compares), keyedOrdering(selector, false)))
+	return newOrderedQuery(oq.original, append(slices.Clip(oq.orders), keyedOrdering(selector, false)))
 }
 
 // ThenByDescending performs a subsequent ordering of the elements in a
@@ -203,7 +203,7 @@ func (oq OrderedQuery[T]) ThenBy[TKey cmp.Ordered](selector func(T) TKey) Ordere
 // Like OrderBy, the selector is evaluated for every element, even where earlier
 // keys already differ.
 func (oq OrderedQuery[T]) ThenByDescending[TKey cmp.Ordered](selector func(T) TKey) OrderedQuery[T] {
-	return newOrderedQuery(oq.original, append(slices.Clip(oq.compares), keyedOrdering(selector, true)))
+	return newOrderedQuery(oq.original, append(slices.Clip(oq.orders), keyedOrdering(selector, true)))
 }
 
 // sorter adapts a less function to sort.Interface so that sorting calls the

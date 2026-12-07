@@ -49,7 +49,7 @@ func (oq OrderedQuery[T]) Distinct() OrderedQuery[T] {
 	}
 
 	return OrderedQuery[T]{
-		compares: oq.compares,
+		orders:   oq.orders,
 		original: distinct,
 		Query:    distinct,
 	}
