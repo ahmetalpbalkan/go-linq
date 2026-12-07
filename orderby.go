@@ -140,8 +140,11 @@ func Order[T cmp.Ordered](q Query[T]) OrderedQuery[T] {
 // The sort is stable: elements with equal keys retain their original relative
 // order, matching .NET LINQ. OrderByDescending, ThenBy and ThenByDescending
 // share this guarantee.
-// Each key selector is evaluated once per source element per iteration,
-// before sorting. Cached keys are not shared between iterations.
+//
+// The selector is evaluated once per source element per iteration, before
+// sorting, and keys are not cached between iterations. OrderByDescending, ThenBy
+// and ThenByDescending share this behavior, so a ThenBy selector also runs for
+// elements whose earlier keys already differ.
 //
 // OrderBy is a generic method: the key type TKey is inferred from the selector
 // function and must be an ordered type (cmp.Ordered). To sort by a custom
@@ -186,6 +189,9 @@ func (q Query[T]) OrderDescendingWith(compare func(T, T) int) OrderedQuery[T] {
 // ThenBy performs a subsequent ordering of the elements in a collection in
 // ascending order. This method enables you to specify multiple sort criteria by
 // applying any number of ThenBy or ThenByDescending methods.
+//
+// Like OrderBy, the selector is evaluated for every element, even where earlier
+// keys already differ.
 func (oq OrderedQuery[T]) ThenBy[TKey cmp.Ordered](selector func(T) TKey) OrderedQuery[T] {
 	return newOrderedQuery(oq.original, append(slices.Clip(oq.compares), keyedOrdering(selector, false)))
 }
@@ -193,6 +199,9 @@ func (oq OrderedQuery[T]) ThenBy[TKey cmp.Ordered](selector func(T) TKey) Ordere
 // ThenByDescending performs a subsequent ordering of the elements in a
 // collection in descending order. This method enables you to specify multiple
 // sort criteria by applying any number of ThenBy or ThenByDescending methods.
+//
+// Like OrderBy, the selector is evaluated for every element, even where earlier
+// keys already differ.
 func (oq OrderedQuery[T]) ThenByDescending[TKey cmp.Ordered](selector func(T) TKey) OrderedQuery[T] {
 	return newOrderedQuery(oq.original, append(slices.Clip(oq.compares), keyedOrdering(selector, true)))
 }
